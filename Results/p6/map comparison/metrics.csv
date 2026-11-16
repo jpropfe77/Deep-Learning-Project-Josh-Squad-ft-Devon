@@ -1,0 +1,9 @@
+"subset","km2","score","observed","chance_mean","chance_95th","p_value"
+"all",39704,"ARI",0.166,0.036,0.083,0.01
+"all",39704,"V",0.236,0.069,0.113,0.01
+"all",39704,"homogeneity",0.235,0.064,0.104,0.01
+"all",39704,"completeness",0.238,0.076,0.129,0.01
+"high_purity",22183,"ARI",0.237,0.052,0.124,0.01
+"high_purity",22183,"V",0.315,0.092,0.151,0.01
+"high_purity",22183,"homogeneity",0.322,0.091,0.145,0.01
+"high_purity",22183,"completeness",0.309,0.094,0.156,0.01

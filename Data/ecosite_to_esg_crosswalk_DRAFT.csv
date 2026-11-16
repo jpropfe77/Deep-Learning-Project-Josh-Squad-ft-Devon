@@ -1,0 +1,129 @@
+code,ecoclassid,ecoclassname,area_km2,pct_aoi,mlra,in_42B,veg_zone,group,group_name,alt_group,confidence,rule
+1,R042BB012NM,"Sandy, Desert Shrub",5470.4,13.1,042B,yes,desert shrub,ESG1,Sandy,,high,sandy
+2,R042BB010NM,"Gravelly, Desert Shrub",4904.4,11.74,042B,yes,desert shrub,ESG5,Gravelly,,high,gravelly
+3,R042BB011NM,"Deep Sand, Desert Shrub",3106.8,7.44,042B,yes,desert shrub,ESG2,Deep sand,,high,deep sand
+4,NOSITE,No ecological site,2584.7,6.19,,,,,,,,no ecological site
+5,R042BB014NM,"Loamy, Desert Shrub",2297,5.5,042B,yes,desert shrub,ESG3,Loamy to clayey,,high,loamy/clayey/limy
+6,R042BE051NM,"Sandy, Cool Desert Grassland",2136.8,5.12,042B,yes,grassland,ESG1,Sandy,,high,sandy
+7,R042BB018NM,"Bottomland, Desert Shrub",1770.4,4.24,042B,yes,desert shrub,ESG8,Bottomlands,,high,bottomland
+8,R042BE052NM,"Loamy, Cool Desert Grassland",1418.3,3.4,042B,yes,grassland,ESG3,Loamy to clayey,,high,loamy/clayey/limy
+9,R042BB015NM,"Shallow Sandy, Desert Shrub",1416.6,3.39,042B,yes,desert shrub,ESG1,Sandy,ESG6,medium,sandy over shallow petrocalcic/bedrock
+10,R042BB006NM,"Gyp Upland, Desert Shrub",1016.5,2.43,042B,yes,desert shrub,ESG7,Gypsic,,high,gypsum in name
+11,R042BB027NM,"Hills, Desert Shrub",1000.5,2.4,042B,yes,desert shrub,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+12,R042BE054NM,"Deep Sand, Cool Desert Grassland",997.5,2.39,042B,yes,grassland,ESG2,Deep sand,,high,deep sand
+13,R070BC001NM,Gravelly,933.1,2.23,070B,no,not in name,ESG5,Gravelly,,medium,gravelly
+14,R042BB023NM,"Clayey, Desert Shrub",918.9,2.2,042B,yes,desert shrub,ESG3,Loamy to clayey,,high,loamy/clayey/limy
+15,R042BB037NM,"Malpais, Desert Shrub",776.7,1.86,042B,yes,desert shrub,ESG11,Malpais,,high,lava flow
+16,R042AC244TX,"Gravelly, Desert Grassland",629.8,1.51,042A,no,grassland,ESG5,Gravelly,,medium,gravelly
+17,R042BE057NM,"Bottomland, Cool Desert Grassland",628.7,1.51,042B,yes,grassland,ESG8,Bottomlands,,high,bottomland
+18,R042BF020NM,"Limestone Hill, Desert Foothills",610.4,1.46,042B,yes,woodland/foothills,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+19,R042BE053NM,"Gravelly Sand, Cool Desert Grassland",540.5,1.29,042B,yes,grassland,ESG5,Gravelly,ESG1,medium,gravelly AND sandy
+20,R042BB016NM,"Draw, Desert Shrub",503.3,1.21,042B,yes,desert shrub,ESG8,Bottomlands,ESG3,medium,"drainageway; run-on, occasional flooding"
+21,R042BB035NM,"Gravelly Loam, Desert Shrub",444.3,1.06,042B,yes,desert shrub,ESG5,Gravelly,,high,gravelly
+22,R042CY108NM,Limy,389.2,0.93,042C,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+23,R042AC249TX,"Limestone Hill and Mountain, Desert Grassland",361,0.86,042A,no,grassland,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+24,R070BC007NM,Loamy,332.5,0.8,070B,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+25,R070BD004NM,Sandy,274,0.66,070B,no,not in name,ESG1,Sandy,,medium,sandy
+26,R042BE063NM,"Gyp Upland, Cool Desert Grassland",273.2,0.65,042B,yes,grassland,ESG7,Gypsic,,high,gypsum in name
+27,F042CY125NM,Juniperus monosperma-Pinus edulis/Chrysothamnus nausiosus/Bouteloua gracilis-Bouteloua curtipendula,260.9,0.62,042C,no,woodland/foothills,,,042BESG27/36,low,forest site; Madrean woodland groups?
+28,R070BB006NM,Gyp Upland,248,0.59,070B,no,not in name,ESG7,Gypsic,,medium,gypsum in name
+29,R042BB002NM,"Gyp Duneland Barren, Desert Shrub",245.9,0.59,042B,yes,desert shrub,ESG7,Gypsic,,high,gypsum in name
+30,R038XB103NM,Hills,240,0.57,038X,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+31,R042BE059NM,Limestone Hills Cool Desert Grassland,222.7,0.53,042B,yes,grassland,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+32,R042BB001NM,"Alkali Flat, Desert Shrub",210.6,0.5,042B,yes,desert shrub,ESG4,Saline,ESG9,medium,saline flat; could be playa
+33,R042BB036NM,"Salt Flats, Desert Shrub",206.6,0.49,042B,yes,desert shrub,ESG4,Saline,ESG9,medium,saline flat; could be playa
+34,R042BB008NM,"Gyp Playa, Desert Shrub",200.2,0.48,042B,yes,desert shrub,ESG9,Playas and lakebeds,ESG7,medium,gypsic playa: playa vs gypsic
+35,R042AB735TX,"Gravelly, Hot Desert Shrub",196.5,0.47,042A,no,desert shrub,ESG5,Gravelly,,medium,gravelly
+36,R042BB013NM,"Gyp Hills, Desert Shrub",193.9,0.46,042B,yes,desert shrub,ESG7,Gypsic,,high,gypsum in name
+37,R042BB007NM,"Gyp Outcrop, Desert Shrub",192,0.46,042B,yes,desert shrub,ESG7,Gypsic,,high,gypsum in name
+38,R042BB019NM,"Limy, Desert Shrub",178.3,0.43,042B,yes,desert shrub,ESG3,Loamy to clayey,,high,loamy/clayey/limy
+39,R042BB005NM,"Gyp Interdune (Dry), Desert Shrub",176.8,0.42,042B,yes,desert shrub,ESG7,Gypsic,,high,gypsum in name
+40,R038XB104NM,Loamy,173.8,0.42,038X,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+41,R042BE055NM,"Salty Bottomland, Cool Desert Grassland",155.7,0.37,042B,yes,grassland,ESG4,Saline,ESG8,medium,saline AND bottomland
+42,R042BB024NM,"Gravelly Sand, Desert Shrub",152.1,0.36,042B,yes,desert shrub,ESG5,Gravelly,ESG1,medium,gravelly AND sandy
+43,R035XG114NM,Gravelly,139.5,0.33,035X,no,not in name,ESG5,Gravelly,,medium,gravelly
+44,R042BB033NM,"Salty Bottomland, Desert Shrub",139.1,0.33,042B,yes,desert shrub,ESG4,Saline,ESG8,medium,saline AND bottomland
+45,R042BE061NM,"Clayey, Cool Desert Grassland",128.6,0.31,042B,yes,grassland,ESG3,Loamy to clayey,,high,loamy/clayey/limy
+46,R042CY119NM,Gravelly,116.1,0.28,042C,no,not in name,ESG5,Gravelly,,medium,gravelly
+47,R042CY116NM,Shallow Sandstone,102.2,0.24,042C,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+48,R042AD007NM,"Gravelly, Dry Mixed Prairie",101.4,0.24,042A,no,grassland,ESG5,Gravelly,,medium,gravelly
+49,R038XB102NM,Gravelly,99.6,0.24,038X,no,not in name,ESG5,Gravelly,,medium,gravelly
+50,R042BB004NM,"Gyp Interdune (Wet), Desert Shrub",96.3,0.23,042B,yes,desert shrub,ESG7,Gypsic,,high,gypsum in name
+51,R042AB734TX,"Salty Clay Hill, Hot Desert Shrub",91,0.22,042A,no,desert shrub,ESG4,Saline,ESG6,medium,saline AND hill
+52,R042BF902NM,"Igneous Shrub Savannah, Desert Foothills",87.7,0.21,042B,yes,woodland/foothills,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+53,R070BC036NM,Salt Flats,82.1,0.2,070B,no,not in name,ESG4,Saline,ESG9,medium,saline flat; could be playa
+54,R042CY103NM,Bottomland,81.6,0.2,042C,no,not in name,ESG8,Bottomlands,,medium,bottomland
+55,R035XA115NM,Deep Sand,76,0.18,035X,no,not in name,ESG2,Deep sand,,medium,deep sand
+56,R042CY123NM,Deep Sand Savanna,72.7,0.17,042C,no,woodland/foothills,ESG2,Deep sand,,medium,deep sand
+57,R042AC247TX,"Igneous Hill and Mountain, Desert Grassland",69.9,0.17,042A,no,grassland,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+58,R042AB736TX,"Arroyo, Hot Desert Shrub",68.6,0.16,042A,no,desert shrub,ESG8,Bottomlands,ESG10,medium,ephemeral channel
+59,R042BB003NM,"Vegetated Gypsum Dunes, Desert Shrub",63.8,0.15,042B,yes,desert shrub,ESG7,Gypsic,,high,gypsum in name
+60,R042CY112NM,Sandy,63.4,0.15,042C,no,not in name,ESG1,Sandy,,medium,sandy
+61,R042BE058NM,"Hills, Cool Desert Grassland",61.6,0.15,042B,yes,grassland,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+62,R042CY124NM,Gypsum Hills,55.1,0.13,042C,no,not in name,ESG7,Gypsic,,medium,gypsum in name
+63,R042CY105NM,Gypsum Upland,52.2,0.12,042C,no,not in name,ESG7,Gypsic,,medium,gypsum in name
+64,R042BE060NM,"Mesa Breaks, Cool Desert Grassland",51.8,0.12,042B,yes,grassland,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+65,R042BE056NM,"Malpais, Cool Desert Grassland",50.9,0.12,042B,yes,grassland,ESG11,Malpais,,high,lava flow
+66,R042CY109NM,Loamy,50.9,0.12,042C,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+67,R042AD744TX,"Limestone Hill, Dry Mixed Prairie",42.7,0.1,042A,no,grassland,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+68,R042CY101NM,Swale,40.7,0.1,042C,no,not in name,ESG3,Loamy to clayey,ESG8,medium,"concave run-on, usually not flooded"
+69,R070BC008NM,Draw,37.5,0.09,070B,no,not in name,ESG8,Bottomlands,ESG3,medium,"drainageway; run-on, occasional flooding"
+70,R042BB028NM,"Salt Meadow, Desert Shrub",34.5,0.08,042B,yes,desert shrub,ESG4,Saline,ESG10,medium,saline wet meadow; could be riparian
+71,R035XA112NM,Loamy,34.3,0.08,035X,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+72,R042CY106NM,Hills,33,0.08,042C,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+73,R042CY107NM,Limestone Hills,31,0.07,042C,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+74,R042AC255TX,"Sandstone Hill and Mountain, Desert Grassland",29.7,0.07,042A,no,grassland,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+75,R042AE274TX,"Mountain Valley Foothill Slope, Mixed Prairie",29.5,0.07,042A,no,woodland/foothills,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+76,F039XB107NM,Shallow Hills 13-16 inches,23.4,0.06,039X,no,woodland/foothills,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+77,R070BC033NM,Salty Bottomland,23.3,0.06,070B,no,not in name,ESG4,Saline,ESG8,medium,saline AND bottomland
+78,R042AB733TX,"Loamy Bottomland, Hot Desert Shrub",23.3,0.06,042A,no,desert shrub,ESG8,Bottomlands,,medium,bottomland
+79,R042AC242TX,"Draw, Desert Grassland",22.3,0.05,042A,no,grassland,ESG8,Bottomlands,ESG3,medium,"drainageway; run-on, occasional flooding"
+80,R035XG124NM,Hills,21.7,0.05,035X,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+81,R035XA119NM,Clayey Bottomland,21.2,0.05,035X,no,not in name,ESG8,Bottomlands,,medium,bottomland
+82,R070BD256TX,"Mescalero Sandplain Sandy Loam, Desert Grassland",19.7,0.05,070B,no,grassland,ESG1,Sandy,,medium,sandy
+83,R035XA113NM,Sandy,19.6,0.05,035X,no,not in name,ESG1,Sandy,,medium,sandy
+84,R035XG121NM,Shallow Sandstone,19.1,0.05,035X,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+85,R035XG122NM,Sandstone Hills,18.1,0.04,035X,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+86,R042AD006NM,"Shallow Sandy, Dry Mixed Prairie",17.7,0.04,042A,no,grassland,ESG1,Sandy,ESG6,medium,sandy over shallow petrocalcic/bedrock
+87,R070BB013NM,Gyp Hills,17.1,0.04,070B,no,not in name,ESG7,Gypsic,,medium,gypsum in name
+88,R042BE062NM,"Swale, Cool Desert Grassland",16.5,0.04,042B,yes,grassland,ESG3,Loamy to clayey,ESG8,medium,"concave run-on, usually not flooded"
+89,R035XA119AZ,"Shallow Loamy 10-14"" p.z.",13.1,0.03,035X,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+90,R042CY153NM,Loamy,12.7,0.03,042C,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+91,R035XA131NM,Foothills,12.4,0.03,035X,no,woodland/foothills,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+92,R036XB007NM,Malpais,12.3,0.03,036X,no,not in name,ESG11,Malpais,,medium,lava flow
+93,R070BC028NM,Salt Meadow,11.3,0.03,070B,no,not in name,ESG4,Saline,ESG10,medium,saline wet meadow; could be riparian
+94,R042BB021NM,"Limestone Hills, Desert Shrub",10.1,0.02,042B,yes,desert shrub,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+95,R042AB738TX,"Loamy, Hot Desert Shrub",10,0.02,042A,no,desert shrub,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+96,R035XG129NM,Limy,9.3,0.02,035X,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+97,R036XB006NM,Loamy,8.7,0.02,036X,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+98,R070BD251TX,"Mescalero Sandplain Loamy Sand, Desert Grassland",8.2,0.02,070B,no,grassland,ESG1,Sandy,,medium,sandy
+99,R038XB105NM,Breaks,7.4,0.02,038X,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+100,R035XG123NM,Limestone Hills,7.2,0.02,035X,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+101,R042AC749TX,"Arroyo, Desert Grassland",7,0.02,042A,no,grassland,ESG8,Bottomlands,ESG10,medium,ephemeral channel
+102,R042AD001NM,"Loamy, Dry Mixed Prairie",6.8,0.02,042A,no,grassland,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+103,R042CY156NM,Gravelly,6.2,0.01,042C,no,not in name,ESG5,Gravelly,,medium,gravelly
+104,R042AB737TX,"Limestone Hill and Mountain, Hot Desert Shrub",6,0.01,042A,no,desert shrub,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+105,R070BC022NM,Sandhills,5,0.01,070B,no,not in name,ESG2,Deep sand,,medium,deep sand
+106,R035XA130NM,"Shale Hills 10-14""p.z.",4.7,0.01,035X,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+107,R035XA128NM,Clayey,3.7,0.01,035X,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+108,R042AE273TX,"Draw, Mixed Prairie",3.7,0.01,042A,no,grassland,ESG8,Bottomlands,ESG3,medium,"drainageway; run-on, occasional flooding"
+109,R042AB742TX,"Loamy Sand, Hot Desert Shrub",3.1,0.01,042A,no,desert shrub,ESG1,Sandy,,medium,sandy
+110,R038XB109NM,Malpais,2.8,0.01,038X,no,not in name,ESG11,Malpais,,medium,lava flow
+111,R042AD003NM,"Draw, Dry Mixed Prairie",2.4,0.01,042A,no,grassland,ESG8,Bottomlands,ESG3,medium,"drainageway; run-on, occasional flooding"
+112,R070BD005NM,Deep Sand,2.2,0.01,070B,no,not in name,ESG2,Deep sand,,medium,deep sand
+113,R042CY755TX,Sandstone Hill,1.9,0,042C,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+114,R035XA120NM,Swale,1.7,0,035X,no,not in name,ESG3,Loamy to clayey,ESG8,medium,"concave run-on, usually not flooded"
+115,R036XB002NM,Clayey,1.4,0,036X,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+116,R042CY110NM,Malpais,1.2,0,042C,no,not in name,ESG11,Malpais,,medium,lava flow
+117,R042CY151NM,Limestone Hills,1.2,0,042C,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+118,R042AC250TX,"Loamy, Desert Grassland",1.1,0,042A,no,grassland,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+119,R042AE275TX,"Gravelly, Mixed Prairie",1.1,0,042A,no,grassland,ESG5,Gravelly,,medium,gravelly
+120,R038XB106NM,Bottomland,1,0,038X,no,not in name,ESG8,Bottomlands,,medium,bottomland
+121,R042CY121NM,Shallow Limy Savanna,0.7,0,042C,no,woodland/foothills,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+122,R042CY115NM,Breaks,0.6,0,042C,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+123,R035XG116NM,Shallow,0.4,0,035X,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+124,R042CY102NM,Shallow Limestone,0.4,0,042C,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+125,R038XB107NM,Clayey,0.4,0,038X,no,not in name,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+126,R042CY117NM,Sandstone Hills,0.3,0,042C,no,not in name,ESG6,Bedrock and colluvium,,medium,"bedrock-controlled hills, breaks, shallow"
+127,R042AD004NM,"Limy, Dry Mixed Prairie",0.2,0,042A,no,grassland,ESG3,Loamy to clayey,,medium,loamy/clayey/limy
+128,F048AY908CO,Mixed Conifer,0,0,048A,no,woodland/foothills,,,042BESG27/36,low,forest site; Madrean woodland groups?
