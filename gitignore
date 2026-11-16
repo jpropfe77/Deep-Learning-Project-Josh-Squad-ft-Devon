@@ -1,0 +1,53 @@
+# ---- Data: too large for git; rebuild with the scripts (see README) ----
+Raw/
+aoi/
+out/
+outputs/
+*.tif
+*.tiff
+*.vrt
+*.aux.xml
+*.ovr
+*.gpkg
+*.gdb/
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+
+# Model files and arrays
+*.pt
+*.pth
+*.npy
+*.npz
+
+# Run logs
+runs.out
+nohup.out
+*.log
+
+# ---- R ----
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# ---- Editors and OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# Small input tables ARE tracked (not ignored):
+#   ecosite_to_esg_crosswalk_DRAFT.csv
+#   esg_correlated_components_42B.xlsx
