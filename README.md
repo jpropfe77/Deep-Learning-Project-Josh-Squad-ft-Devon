@@ -13,7 +13,7 @@ A convolutional autoencoder learns a 16-number "fingerprint" for every small nei
 | | |
 |---|---|
 | **R** (PC) | packages `terra`; also `sf` (step 1b), `soilDB` (step 4), `readxl` (optional step 4b) |
-| **Python** (GPU server) | conda, plus `environment.yml` from this repository |
+| **Python** (GPU server) | conda, plus `environment.yml` from this repository; or, without conda, pip and `requirements.txt` |
 | **GPU** | recommended. A CPU works for small tests (`--device cpu`) |
 | **Disk** | about 5 GB for the clipped layers and the stack |
 
@@ -31,7 +31,7 @@ project/
   out/esg/             step 5 output
   out/compare/         step 6 output
   outputs/             model runs copied back from the GPU server
-  01_clip_covariates.R … 08_compare_maps.R, 04_autoencoder_v2.py, run_v3_experiments.sh
+  01_clip_covariates.R … 08_compare_maps.R, 04_autoencoder_v2.py
   ecosite_to_esg_crosswalk_DRAFT.csv
   environment.yml
 ```
@@ -81,19 +81,31 @@ Also written: `layers_used.csv` (layers kept and dropped), `na_report.csv`, and 
    ```bash
    conda env create -f environment.yml
    conda activate <env name in environment.yml>
-   sed -i 's/\r$//' run_v3_experiments.sh   # only if the file was edited on Windows
    ```
-2. **Copy the four stack files** into the project folder on the server. Large files take a while to upload; wait until the size stops changing:
+   **No conda?** Use a virtual environment and `requirements.txt` instead (Python 3.9 or newer):
+   ```bash
+   python3 -m venv ~/venvs/ae42b
+   source ~/venvs/ae42b/bin/activate          # run this every time you log in
+   pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
+   Either way, check the setup (should print `ok True`):
+   ```bash
+   python -c "import torch, rasterio, geopandas, sklearn; print('ok', torch.cuda.is_available())"
+   ```
+   Always start the script with `python` while the environment is active, not `/usr/bin/python3` (and not VS Code's Run button unless its interpreter is set to the environment).
+2. **Copy the four stack files** into the project folder on the server, next to `04_autoencoder_v2.py`. Large files take a while to upload; wait until the size stops changing:
    ```bash
    watch -n 10 ls -l covariate_stack_42b.tif
    ```
-3. **Run the experiments** in the background (they keep running after you log out):
+3. **Run all four experiments** in the background (they keep running after you log out). Each run gets its own folder under `outputs/`:
    ```bash
-   RUNS="B C D E" nohup bash run_v3_experiments.sh > runs.out 2>&1 &
-   tail -f runs.out                          # overall progress (Ctrl+C stops watching, not the run)
-   tail -f outputs/v3_E_p16/run.out          # one run in detail
+   nohup python 04_autoencoder_v2.py --base_dir . > runs.out 2>&1 &
+   tail -f runs.out                              # progress (Ctrl+C stops watching, not the run)
    ```
-   To reproduce only the final result: `RUNS="E" nohup bash run_v3_experiments.sh > runs.out 2>&1 &`
+   - Only the final model: add `--runs E`
+   - A quick test first: `--runs custom --custom_name test --n_patches 2000 --make_map false`
+   - A failed run is logged and the next one still starts. `outputs/experiments_summary.csv` lists each run's status, time and chosen k.
 
 | Run | Patch size | How patches are picked | Question it tests |
 |---|---|---|---|
@@ -114,7 +126,7 @@ Also written: `layers_used.csv` (layers kept and dropped), `na_report.csv`, and 
 | `group_profiles_k8.csv`, `group_means_z_k8.png` | what each group looks like (original units) |
 | `per_channel_val_r2.csv` | how well each layer is rebuilt |
 | `patch_centers_clusters.gpkg` | sample points with model and simple-method labels |
-| `run_config.json`, `run.out` | settings used and the log |
+| `run_config.json`, `run_log.txt` | settings used and the log |
 
 To force a different number of groups: add `--k_final N`. Any setting in the script's `SETTINGS` block can be changed from the command line.
 
@@ -161,7 +173,6 @@ and Source it.
 | `TIFFReadDirectory failed` | The upload hadn't finished; wait and recopy |
 | `cannot open the connection` (R) | The CSV it writes is open in Excel; close it |
 | `Permission denied` when typing a file path | You typed a path as a command; use `ls -l <path>` |
-| `$'\r': command not found` | Run `sed -i 's/\r$//' run_v3_experiments.sh` |
 | `--reuse_model` error | The saved model was trained on a different stack; retrain instead |
 
 ## Known limitations

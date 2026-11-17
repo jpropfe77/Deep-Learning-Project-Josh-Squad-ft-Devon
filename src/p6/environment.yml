@@ -1,0 +1,15 @@
+name: ae42b
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - matplotlib
+  - scikit-learn
+  - rasterio
+  - geopandas
+  - affine
+  - pip
+  - pip:
+      - torch

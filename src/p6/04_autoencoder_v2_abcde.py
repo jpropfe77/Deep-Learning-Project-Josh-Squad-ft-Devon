@@ -1,190 +1,120 @@
 #!/usr/bin/env python3
 """
-04_autoencoder_v2.py  (single file: installer + model + clustering + mapping)
+04_autoencoder_v2.py  (model + clustering + mapping, with the sampling experiments)
 
-Second version of 03_autoencoder_first_test.py.
+WHAT IT DOES
+  For each experiment (run) it samples patches from the covariate stack, trains a
+  convolutional autoencoder, clusters the 16-number fingerprints for k = 3..20
+  (k-means and a Gaussian mixture model), compares them with three simple
+  baselines, picks k with a rule fixed in advance, describes each group, and maps
+  the groups wall to wall. Every run writes to its own folder:
 
-UPDATE (v3 options, same script):
-  * Per-group stability: each cluster's bootstrap Jaccard (Hennig 2007) is
-    recorded (cluster_stability.csv). New default k rule "cluster_jaccard":
-    every group must be reproducible (Jaccard >= 0.75) and hold >= 20 patches;
-    the LARGEST such k is chosen. Rare-but-stable groups are allowed.
-    --k_rule v2_silhouette restores the earlier rule.
-  * Gaussian mixture model on the same fingerprints, alongside k-means: groups
-    of unequal size and shape, a membership probability per patch, BIC.
-    Outputs gmm_allk.tif, gmm_maxprob_k<K>.tif, group_profiles_gmm_k<K>.csv.
-  * More patches (default 50,000) chosen by conditioned Latin hypercube
-    sampling (--sampling clhs, default; --sampling random for simple random).
-    --clhs_strata quantile (classic) or equal_width (oversamples extremes).
-  * --patch_size 16 supported (about 480 m instead of 960 m).
-  * Missing-data report column renamed pct_missing_outside_aoi (it covers all
-    cells outside the AOI, not just the 5 km buffer).
+    <base_dir>/outputs/v3_B_random50k   B  random patches, 32 x 32
+    <base_dir>/outputs/v3_C_clhs50k     C  cLHS, quantile strata, 32 x 32
+    <base_dir>/outputs/v3_D_clhsEW      D  cLHS, equal-width strata, 32 x 32
+    <base_dir>/outputs/v3_E_p16         E  cLHS, quantile strata, 16 x 16  (final model)
 
-Original v2 contents, PS5 next steps 3, 4, 6, 7:
+  A failed run is logged and the next run still starts. A summary of all runs
+  (status, minutes, chosen k) is written to <base_dir>/outputs/experiments_summary.csv.
 
-  Step 3  Model and diagnostics
-          - Reflect padding in every convolution (was zero padding -> frame artifacts).
-          - Per-channel R2 split into TOTAL, BETWEEN-patch (patch means) and
-            WITHIN-patch (deviations from each patch's mean). Within-patch R2 is the
-            test of whether the fingerprint carries spatial pattern.
-          - Two extra baselines: patch-mean covariates (+PCA, k-means) and patch
-            mean + SD covariates (+PCA, k-means). If the autoencoder groups match the
-            patch-mean groups closely, the CNN is mostly encoding averages.
-          - Missing-data check over the WHOLE extent (AOI and buffer separately),
-            a per-pixel missing-channel-count GeoTIFF, and the AOI area in km2.
-  Step 4  Rule for choosing k, fixed before the run (k = 3..20 by default).
-          See k_rule in SETTINGS (default changed in v3, see above).
-          The rule and the chosen k are written to selected_k.json.
-          --k_final N overrides the rule (the override is recorded).
-  Step 6  Wall-to-wall map by sliding-window encoding on the GPU.
-            groups_allk.tif     one band per k (band description "k<k>"), -1 = no data
-            confusion_k<K>.tif  d1/d2 (nearest / second-nearest centroid distance)
-                                for the selected k: 0 = crisp, 1 = on a boundary
-          The map grid has cell size map_stride x native (default 4 -> ~120 m).
-          A self-check compares map labels with sample labels where they coincide.
-  Step 7  Group profiles for the selected k:
-            group_profiles_k<K>.csv   center-pixel quantiles (p05..p95) per channel,
-                                      back-transformed to raw units (log10 undone)
-            group_means_z_k<K>.png    heatmap of group mean (patch-mean z-score)
+SETUP (once): conda env create -f environment.yml
+  then, every session:  conda activate <env name from environment.yml>
 
-All files are read from, and written to, the project folder on simurgh:
-    /home/gojironobackup/jpropfe/ae42b      (or pass --base_dir /some/folder)
-  That folder must contain:
+INPUTS: --base_dir (the project folder) must contain these four files from
+  02_build_covariate_stack.R. Names are case-sensitive on Linux ("42b", not "42B"):
     covariate_stack_42b.tif, aoi_mask_42b.tif, channel_order.csv, zscore_stats.csv
-  Results go to BASE_DIR/outputs/ae_v2. NOTHING there is backed up.
 
-HOW TO RUN ON SIMURGH (GPU)
-  1. nvidia-smi                                    (check the GPU is free)
-  2. cd /home/gojironobackup/jpropfe/ae42b
-     nohup python3 04_autoencoder_v2.py > run_v2.out 2>&1 &
-  3. tail -f run_v2.out
-  4. cp -r outputs ~/ae42b_results_$(date +%F)
+HOW TO RUN (GPU server)
+  1. nvidia-smi                                   (check the GPU is free)
+  2. cd <project folder>
+     nohup python 04_autoencoder_v2.py --base_dir . > runs.out 2>&1 &
+  3. tail -f runs.out                             (Ctrl+C stops watching, not the run)
+  4. cp -r outputs ~/ae42b_results_$(date +%F)    (back up results)
+
+CHOOSING RUNS
+  --runs B,C,D,E      all four experiments (default)
+  --runs E            only the final model
+  --runs custom       one run with exactly the settings you give, saved to
+                      outputs/<custom_name> (e.g. --runs custom --custom_name test
+                      --n_patches 2000 --make_map false for a quick test)
+
+  Each experiment sets only sampling, clhs_strata and patch_size (see EXPERIMENTS).
+  Every other setting comes from SETTINGS or the command line and applies to all runs,
+  e.g. --k_final 8 or --map_stride 8.
 
 Useful options
-  --reuse_model true   skip training and load out_dir/model_best.pt (e.g. to redo
+  --reuse_model true   skip training and load <run folder>/model_best.pt (to redo
                        clustering or the map with a different rule or stride)
   --k_final 8          force the mapped / profiled k instead of the rule
   --make_map false     skip the wall-to-wall map
   --map_stride 1       full 30 m map (16x the work of the default stride 4)
-  --padding_mode zeros reproduce the v1 architecture for comparison
   --resume true        continue an interrupted training run
+  --device cpu         run without a GPU (slow; use small --n_patches)
+
+METHOD NOTES
+  * k rule "cluster_jaccard" (default): every group must be reproducible on its own
+    (mean bootstrap Jaccard >= 0.75; Hennig 2007) and hold >= 20 patches; the LARGEST
+    such k is chosen. --k_rule v2_silhouette restores the earlier rule.
+  * cLHS = conditioned Latin hypercube sampling (Minasny & McBratney 2006).
+    quantile strata keep the landscape's own proportions; equal_width strata
+    oversample extremes (cluster sizes then no longer reflect area).
+  * Reflect padding in every convolution (zero padding caused frame artifacts).
+  * Per-channel R2 split into TOTAL, BETWEEN-patch and WITHIN-patch parts.
+  * Outputs per run: kmeans_selection.png, selected_k.json, cluster_stability.csv,
+    groups_allk.tif (one band per k), confusion_k<K>.tif, gmm_allk.tif,
+    group_profiles_k<K>.csv, group_means_z_k<K>.png, per_channel_val_r2.csv,
+    patch_centers_clusters.gpkg, run_config.json, run_log.txt.
 """
 
 import argparse
-import importlib
-import importlib.util
 import json
 import logging
 import os
-import platform
 import random
-import re
-import subprocess
 import sys
 import time
+from contextlib import ExitStack
 from pathlib import Path
 
-# =============================================================================
-# Package installer (runs before numpy/pandas/torch are imported)
-# =============================================================================
+import geopandas as gpd
+import matplotlib
+matplotlib.use("Agg")                     # draw figures without a screen
+import matplotlib.pyplot as plt           # noqa: E402
+import numpy as np
+import pandas as pd
+import rasterio
+import torch
+import torch.nn as nn
+from affine import Affine
+from matplotlib.ticker import MaxNLocator
+from numpy.lib.stride_tricks import sliding_window_view
+from rasterio.transform import xy
+from rasterio.windows import Window
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+from sklearn.metrics import adjusted_rand_score, silhouette_score
+from sklearn.mixture import GaussianMixture
+from sklearn.preprocessing import StandardScaler
+from torch.utils.data import DataLoader, TensorDataset
 
-
-def _argv_value(flag):
-    if flag in sys.argv:
-        i = sys.argv.index(flag)
-        if i + 1 < len(sys.argv):
-            return sys.argv[i + 1]
-    return None
-
-
-# ---- Project folder: data in, results out, packages installed here ----
-BASE_DIR = Path(_argv_value("--base_dir") or "/home/gojironobackup/jpropfe/ae42b")
-LIB_DIR = Path(_argv_value("--lib_dir") or (BASE_DIR / "pylibs"))
-DEVICE_CHOICE = (_argv_value("--device") or "cuda").lower()
-REQUIRED = {  # import name -> pip name
-    "numpy": "numpy", "pandas": "pandas", "rasterio": "rasterio",
-    "sklearn": "scikit-learn", "geopandas": "geopandas", "pyproj": "pyproj",
-    "shapely": "shapely", "matplotlib": "matplotlib", "torch": "torch",
-}
-
-
-def _torch_index_url():
-    """Pick which PyTorch build to download."""
-    system = platform.system()
-    if DEVICE_CHOICE == "cpu":
-        return None if system == "Darwin" else "https://download.pytorch.org/whl/cpu"
-    try:
-        out = subprocess.run(["nvidia-smi"], capture_output=True, text=True,
-                             timeout=30).stdout
-    except Exception:
-        return None
-    m = re.search(r"CUDA Version:\s*(\d+)\.(\d+)", out)
-    if not m:
-        return None
-    v = int(m.group(1)) * 100 + int(m.group(2))
-    for thr, tag in ((1208, "cu128"), (1206, "cu126"), (1204, "cu124"),
-                     (1201, "cu121"), (1108, "cu118")):
-        if v >= thr:
-            return f"https://download.pytorch.org/whl/{tag}"
-    return None
-
-
-def ensure_packages():
-    if sys.version_info < (3, 9):
-        sys.exit(f"Python >= 3.9 required; found {sys.version.split()[0]}.")
-    if not BASE_DIR.is_dir():
-        sys.exit(f"Project folder not found: {BASE_DIR}\n"
-                 "  Create it and put the data files there, or pass --base_dir.")
-    LIB_DIR.mkdir(parents=True, exist_ok=True)
-    sys.path.insert(0, str(LIB_DIR))
-    missing = [pip for mod, pip in REQUIRED.items()
-               if importlib.util.find_spec(mod) is None]
-    if not missing:
-        return
-    print(f"[setup] Installing into {LIB_DIR}: {', '.join(missing)}", flush=True)
-    base = [sys.executable, "-m", "pip", "install", "--no-cache-dir",
-            "--target", str(LIB_DIR)]
-    try:
-        if "torch" in missing:
-            url = _torch_index_url()
-            cmd = base + ["torch"] + (["--index-url", url] if url else [])
-            print(f"[setup] PyTorch from: {url or 'PyPI default'}", flush=True)
-            subprocess.run(cmd, check=True)
-            missing.remove("torch")
-        if missing:
-            subprocess.run(base + missing, check=True)
-    except subprocess.CalledProcessError as e:
-        sys.exit(f"[setup] pip install failed ({e}).\n"
-                 "  Common causes: 'Disk quota exceeded' (use --lib_dir) or no internet.")
-    except FileNotFoundError:
-        sys.exit("[setup] pip not found. Try: python -m ensurepip --user")
-    importlib.invalidate_caches()
-
-
-ensure_packages()
-if "--install_only" in sys.argv:
-    i = sys.argv.index("--install_only")
-    if i + 1 < len(sys.argv) and sys.argv[i + 1].lower() in ("1", "true", "yes"):
-        print("[setup] Packages installed; exiting (--install_only).")
-        sys.exit(0)
-
-import numpy as np   # noqa: E402
-import pandas as pd  # noqa: E402
+# Input file names inside base_dir (fixed, lowercase "42b"; written by script 02)
+STACK_FILE = "covariate_stack_42b.tif"
+MASK_FILE = "aoi_mask_42b.tif"            # 1 = inside MLRA 42B
+CHANNEL_FILE = "channel_order.csv"
+ZSTATS_FILE = "zscore_stats.csv"
 
 # =============================================================================
 # SETTINGS  (edit here, or override any scalar from the command line)
 # =============================================================================
 SETTINGS = dict(
     # --- files ---
-    base_dir=str(BASE_DIR),
-    stack_path=str(BASE_DIR / "covariate_stack_42b.tif"),
-    mask_path=str(BASE_DIR / "aoi_mask_42b.tif"),          # 1 = inside MLRA 42B
-    channel_order_path=str(BASE_DIR / "channel_order.csv"),
-    zscore_stats_path=str(BASE_DIR / "zscore_stats.csv"),
+    base_dir=".",             # project folder holding the four input files
+    out_root="outputs",       # run folders go here (inside base_dir)
+    runs="B,C,D,E",           # experiments to run, in order (see EXPERIMENTS), or "custom"
+    custom_name="custom",     # folder name for --runs custom
     # channels where missing = true zero (filled with the z-score of 0). Harmless
     # if the rebuilt stack has no missing cells in these channels.
     zero_fill_channels=["caco3_150"],
-    out_dir=str(BASE_DIR / "outputs" / "ae_v2"),
     # --- patches & split ---
     patch_size=32,            # 16 or 32 (must be divisible by 8)
     n_patches=50000,
@@ -254,13 +184,20 @@ SETTINGS = dict(
     seed=42,
     device="cuda",            # cuda | cpu | auto
     cpu_threads=0,
-    install_only=False,
-    lib_dir="",
     n_example_patches=4,
     example_channels=["sl_32", "caco3_30", "prism_ppt", "NDVI_90_IQR"],
 )
 
 BASELINES = ("center", "patchmean", "patchmeansd")
+
+# Experiments: each changes only these settings; everything else comes from SETTINGS
+# (or the command line). Name -> (output folder, settings it changes).
+EXPERIMENTS = {
+    "B": ("v3_B_random50k", dict(sampling="random", patch_size=32)),
+    "C": ("v3_C_clhs50k", dict(sampling="clhs", clhs_strata="quantile", patch_size=32)),
+    "D": ("v3_D_clhsEW", dict(sampling="clhs", clhs_strata="equal_width", patch_size=32)),
+    "E": ("v3_E_p16", dict(sampling="clhs", clhs_strata="quantile", patch_size=16)),
+}
 
 
 def parse_args():
@@ -278,20 +215,44 @@ def parse_args():
     return cfg
 
 
+def get_paths(cfg):
+    """All input file locations, derived from base_dir at run time."""
+    base = Path(cfg["base_dir"]).expanduser().resolve()
+    if not base.is_dir():
+        sys.exit(f"Project folder not found: {base} (set --base_dir)")
+    paths = dict(base=base, out_root=base / cfg["out_root"], stack=base / STACK_FILE,
+                 mask=base / MASK_FILE, channels=base / CHANNEL_FILE,
+                 zstats=base / ZSTATS_FILE)
+    for key in ("stack", "mask"):
+        if not paths[key].exists():
+            near = [f.name for f in base.glob("*.tif")
+                    if f.name.lower() == paths[key].name.lower()]
+            hint = f" Found '{near[0]}': names are case-sensitive, rename it." if near else ""
+            sys.exit(f"Missing input: {paths[key]}.{hint}")
+    return paths
+
+
 # =============================================================================
 # Utilities
 # =============================================================================
-def setup_logging(out_dir: Path):
-    out_dir.mkdir(parents=True, exist_ok=True)
-    fmt = "%(asctime)s | %(levelname)s | %(message)s"
-    logging.basicConfig(level=logging.INFO, format=fmt,
-                        handlers=[logging.FileHandler(out_dir / "run_log.txt"),
-                                  logging.StreamHandler(sys.stdout)])
-    return logging.getLogger("ae42b")
+def setup_logging(log_file: Path):
+    """Log to the screen and to log_file. Called again for each run, so every run
+    folder gets its own run_log.txt (earlier file handlers are closed)."""
+    log_file.parent.mkdir(parents=True, exist_ok=True)
+    log = logging.getLogger("ae42b")
+    log.setLevel(logging.INFO)
+    log.propagate = False
+    for h in list(log.handlers):
+        h.close()
+        log.removeHandler(h)
+    fmt = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s")
+    for h in (logging.FileHandler(log_file), logging.StreamHandler(sys.stdout)):
+        h.setFormatter(fmt)
+        log.addHandler(h)
+    return log
 
 
 def set_seed(seed):
-    import torch
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -308,7 +269,6 @@ def _to_nan(a, nodata):
 # Data loading (memory-light: never holds the whole stack)
 # =============================================================================
 def stack_info(path, log):
-    import rasterio
     with rasterio.open(path) as src:
         info = dict(C=src.count, H=src.height, W=src.width, nodata=src.nodata,
                     transform=src.transform, crs=src.crs,
@@ -324,7 +284,6 @@ def stack_info(path, log):
 
 
 def load_mask(path, info, log):
-    import rasterio
     with rasterio.open(path) as src:
         if (src.height, src.width) != (info["H"], info["W"]):
             raise ValueError(f"Mask shape {(src.height, src.width)} != stack shape "
@@ -385,7 +344,6 @@ def scan_stack(info, path, aoi, names, fills, out_dir, log):
     """Read one band at a time. Returns a 2-D 'valid' map (all channels usable
     after zero-fill). Reports missing data over the WHOLE extent, the AOI and the
     buffer, and writes a per-pixel count of missing channels (before fill)."""
-    import rasterio
     C, H, W = info["C"], info["H"], info["W"]
     valid = np.ones((H, W), dtype=bool)
     miss_count = np.zeros((H, W), dtype=np.uint8)
@@ -444,7 +402,6 @@ def scan_stack(info, path, aoi, names, fills, out_dir, log):
 # =============================================================================
 def find_candidate_patches(valid, aoi, info, P, B, aoi_km2, out_dir, log):
     """Top-left (row, col) of every eligible, complete patch."""
-    import rasterio
     H, W = valid.shape
     S = np.zeros((H + 1, W + 1), dtype=np.int32)
     np.cumsum(~valid, axis=0, dtype=np.int32, out=S[1:, 1:])
@@ -494,7 +451,6 @@ def clhs_select(rows, cols, cfg, info, path, fills, rng, log, out_dir):
     patches until every stratum of every covariate holds about one patch.
     Covariate values are taken at the patch center. The correlation term of the
     original cLHS is omitted for speed."""
-    import rasterio
     N = cfg["n_patches"]
     P = cfg["patch_size"]; h = P // 2
     pool_n = min(cfg["clhs_pool"], len(rows))
@@ -601,8 +557,6 @@ def sample_and_split(rows, cols, cfg, W, rng, log, info=None, path=None, fills=N
 
 def extract_patches(path, info, r, c, P, fills, log):
     """Read each patch window straight from disk (in row order for speed)."""
-    import rasterio
-    from rasterio.windows import Window
     X = np.empty((len(r), info["C"], P, P), dtype=np.float32)
     order = np.lexsort((c, r))
     t0 = time.time()
@@ -625,7 +579,6 @@ def extract_patches(path, info, r, c, P, fills, log):
 # Model
 # =============================================================================
 def build_model(C, latent_dim, P, padding_mode="reflect"):
-    import torch.nn as nn
 
     def conv(i, o):
         return nn.Conv2d(i, o, 3, padding=1, padding_mode=padding_mode)
@@ -668,8 +621,6 @@ def build_model(C, latent_dim, P, padding_mode="reflect"):
 # Training
 # =============================================================================
 def train(model, X_tr, X_va, cfg, device, out_dir, log):
-    import torch
-    from torch.utils.data import DataLoader, TensorDataset
 
     pin = device.type == "cuda"
     g = torch.Generator().manual_seed(cfg["seed"])
@@ -741,7 +692,6 @@ def train(model, X_tr, X_va, cfg, device, out_dir, log):
 # Diagnostics
 # =============================================================================
 def predict(model, X, device, bs=512, encode_only=False):
-    import torch
     model.eval()
     out = []
     with torch.no_grad():
@@ -801,8 +751,6 @@ def per_channel_r2(model, X_va, names, device, out_dir, log):
 
 
 def plot_losses(hist, out_dir):
-    import matplotlib; matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.plot(hist.epoch, hist.train_loss, label="train", color="#0072B2", lw=1.5)
     ax.plot(hist.epoch, hist.val_loss, label="validation", color="#E69F00", lw=1.5)
@@ -812,8 +760,6 @@ def plot_losses(hist, out_dir):
 
 
 def plot_r2(df, out_dir):
-    import matplotlib; matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
     d = df.reset_index(drop=True)
     y = np.arange(len(d))
     fig, ax = plt.subplots(figsize=(7, 0.38 * len(d) + 1.2))
@@ -830,8 +776,6 @@ def plot_r2(df, out_dir):
 
 
 def plot_examples(model, X_va, names, cfg, device, rng, out_dir):
-    import matplotlib; matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
     ch = []
     for sub in cfg["example_channels"]:
         hits = [i for i, n in enumerate(names) if sub in n]
@@ -879,7 +823,6 @@ def _jaccard_per_cluster(lab, lab_b, k):
 def _stability(F, lab, k, nboot, seed, rng, fit_predict, n_fit=None):
     """Bootstrap stability. fit_predict(F_resample, seed) -> labels for ALL of F.
     Returns overall ARI (mean, sd) and each cluster's mean Jaccard (Hennig 2007)."""
-    from sklearn.metrics import adjusted_rand_score
     aris, jac = [], []
     n = len(F) if n_fit is None else min(n_fit, len(F))
     for b in range(nboot):
@@ -897,11 +840,6 @@ def cluster_sweep(Z, feats, cfg, out_dir, log):
     each baseline, for k = k_min..k_max. Silhouettes are each measured in their
     own space and are NOT comparable across methods; compare methods by ARI and
     stability instead."""
-    from sklearn.cluster import KMeans
-    from sklearn.decomposition import PCA
-    from sklearn.metrics import adjusted_rand_score, silhouette_score
-    from sklearn.mixture import GaussianMixture
-    from sklearn.preprocessing import StandardScaler
 
     seed = cfg["seed"]
     rng = np.random.default_rng(seed)
@@ -1065,9 +1003,6 @@ def select_k(df, cfg, out_dir, log):
 
 
 def plot_kmeans(df, cfg, sel, out_dir):
-    import matplotlib; matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.ticker import MaxNLocator
     cols = {"center": "#E69F00", "patchmean": "#009E73", "patchmeansd": "#CC79A7"}
     labs = {"center": "center pixel", "patchmean": "patch mean",
             "patchmeansd": "patch mean + SD"}
@@ -1177,8 +1112,6 @@ def group_profiles(labels, k, feats, names, zstats, out_dir, log, tag=""):
                 "if zscore_stats has an 'offset' column). Check this matches "
                 "02_build_covariate_stack.R.")
 
-    import matplotlib; matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
     M = df.pivot(index="group", columns="channel", values="patchmean_mean_z")[names]
     sizes = df.groupby("group").n_patches.first()
     fig, ax = plt.subplots(figsize=(0.45 * len(names) + 2.5, 0.4 * k + 2))
@@ -1198,15 +1131,10 @@ def group_profiles(labels, k, feats, names, zstats, out_dir, log, tag=""):
 # =============================================================================
 # Wall-to-wall map (step 6)
 # =============================================================================
-def make_map(model, scaler, ae_models, k_sel, cfg, info, names, fills, device,
+def make_map(model, scaler, ae_models, k_sel, cfg, paths, info, fills, device,
              out_dir, log, gmm_models=None, gmm_k=None):
     """Encode a patch centred on every map cell inside the AOI (cell = map_stride
     native pixels) and assign it to the nearest centroid for every k."""
-    import rasterio
-    import torch
-    from affine import Affine
-    from numpy.lib.stride_tricks import sliding_window_view
-    from rasterio.windows import Window
 
     P, s = cfg["patch_size"], cfg["map_stride"]
     h = P // 2
@@ -1229,13 +1157,12 @@ def make_map(model, scaler, ae_models, k_sel, cfg, info, names, fills, device,
     cent = {k: torch.from_numpy(ae_models[k].cluster_centers_.astype(np.float32)).to(device)
             for k in Ks}
     use_gmm = bool(gmm_models)
-    from contextlib import ExitStack
     model.eval()
     t0, n_done = time.time(), 0
     with ExitStack() as es:
         es.enter_context(rasterio.Env(GDAL_CACHEMAX=512))
-        src = es.enter_context(rasterio.open(cfg["stack_path"]))
-        msrc = es.enter_context(rasterio.open(cfg["mask_path"]))
+        src = es.enter_context(rasterio.open(paths["stack"]))
+        msrc = es.enter_context(rasterio.open(paths["mask"]))
         dlab = es.enter_context(rasterio.open(f_lab, "w", **p_lab))
         dci = es.enter_context(rasterio.open(f_ci, "w", **p_ci))
         if use_gmm:
@@ -1310,7 +1237,6 @@ def make_map(model, scaler, ae_models, k_sel, cfg, info, names, fills, device,
 
 def check_map(f_lab, r, c, ae_labels, k_sel, cfg, log, name="k-means"):
     """Map labels vs sample labels at patches whose top-left falls on the map grid."""
-    import rasterio
     s = cfg["map_stride"]
     on = (r % s == 0) & (c % s == 0)
     if not on.any():
@@ -1328,8 +1254,6 @@ def check_map(f_lab, r, c, ae_labels, k_sel, cfg, log, name="k-means"):
 
 def export_points(r, c, P, block_id, is_val, ae_labels, base_labels,
                   transform, crs, out_dir, log, gmm_labels=None):
-    import geopandas as gpd
-    from rasterio.transform import xy
     h = P // 2
     xs, ys = xy(transform, r + h, c + h, offset="center")
     data = dict(row=r + h, col=c + h, block_id=block_id,
@@ -1347,29 +1271,30 @@ def export_points(r, c, P, block_id, is_val, ae_labels, base_labels,
 
 
 # =============================================================================
-# Main
+# One run
 # =============================================================================
-def main():
-    cfg = parse_args()
-    out_dir = Path(cfg["out_dir"])
-    log = setup_logging(out_dir)
-    import torch
-    set_seed(cfg["seed"])
-    rng = np.random.default_rng(cfg["seed"])
-
+def get_device(cfg, log):
     want = cfg["device"].lower()
     if want == "cuda" and not torch.cuda.is_available():
         log.warning("--device cuda requested but no GPU is available; using CPU.")
     use_cuda = want in ("cuda", "auto") and torch.cuda.is_available()
-    device = torch.device("cuda" if use_cuda else "cpu")
     if use_cuda:
         log.info(f"Device: GPU ({torch.cuda.get_device_name(0)})")
-    else:
-        n = cfg["cpu_threads"] or os.cpu_count() or 1
-        torch.set_num_threads(n)
-        log.info(f"Device: CPU, {n} threads")
+        return torch.device("cuda")
+    n = cfg["cpu_threads"] or os.cpu_count() or 1
+    torch.set_num_threads(n)
+    log.info(f"Device: CPU, {n} threads")
+    return torch.device("cpu")
+
+
+def run_one(cfg, paths, out_dir, log):
+    """Everything for one experiment, written to out_dir. Returns the selected k's."""
+    set_seed(cfg["seed"])
+    rng = np.random.default_rng(cfg["seed"])
+    device = get_device(cfg, log)
     with open(out_dir / "run_config.json", "w") as f:
-        json.dump(cfg, f, indent=2)
+        json.dump(dict(cfg, out_dir=str(out_dir),
+                       resolved_paths={k: str(v) for k, v in paths.items()}), f, indent=2)
 
     P, B = cfg["patch_size"], cfg["block_size"]
     if P % 8 or P > B:
@@ -1377,12 +1302,12 @@ def main():
 
     # --- data (memory-light) ---
     t_all = time.time()
-    path = cfg["stack_path"]
+    path = paths["stack"]
     info = stack_info(path, log)
-    C, H, W = info["C"], info["H"], info["W"]
-    names = load_channel_names(cfg["channel_order_path"], C, info["descriptions"], log)
-    zstats = load_zstats(cfg["zscore_stats_path"], log)
-    aoi, aoi_km2 = load_mask(cfg["mask_path"], info, log)
+    C, W = info["C"], info["W"]
+    names = load_channel_names(paths["channels"], C, info["descriptions"], log)
+    zstats = load_zstats(paths["zstats"], log)
+    aoi, aoi_km2 = load_mask(paths["mask"], info, log)
     fills = zero_fill_values(names, cfg, zstats, log)
     valid = scan_stack(info, path, aoi, names, fills, out_dir, log)
     rows, cols = find_candidate_patches(valid, aoi, info, P, B, aoi_km2, out_dir, log)
@@ -1405,7 +1330,7 @@ def main():
         try:
             model.load_state_dict(torch.load(best, map_location=device))
         except RuntimeError as e:
-            raise SystemExit(
+            raise RuntimeError(
                 f"--reuse_model: {best} does not fit the current settings. It was trained "
                 "with a different patch_size, latent_dim or number of channels (e.g. the "
                 "stack was rebuilt). Retrain instead (drop --reuse_model).\n" + str(e)[:300])
@@ -1448,14 +1373,78 @@ def main():
     # --- wall-to-wall map ---
     del X, X_tr, X_va
     if cfg["make_map"]:
-        f_lab = make_map(model, scaler, ae_models, k_sel, cfg, info, names, fills,
+        f_lab = make_map(model, scaler, ae_models, k_sel, cfg, paths, info, fills,
                          device, out_dir, log,
                          gmm_models=gmm["models"] if cfg["run_gmm"] else None, gmm_k=gmm_k)
         check_map(f_lab, r, c, ae_labels, k_sel, cfg, log)
         if cfg["run_gmm"]:
             check_map(out_dir / "gmm_allk.tif", r, c, gmm["labels"], gmm_k, cfg, log,
                       name="GMM")
-    log.info(f"Done. Total time {(time.time()-t_all)/60:.1f} min")
+    log.info(f"Done. Run time {(time.time()-t_all)/60:.1f} min")
+    del model
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    return sel
+
+
+def plan_runs(cfg):
+    """List of (label, output folder name, settings for that run)."""
+    labels = [x.strip() for x in cfg["runs"].replace(" ", ",").split(",") if x.strip()]
+    plan = []
+    for lab in labels:
+        if lab.lower() == "custom":
+            plan.append(("custom", cfg["custom_name"], dict(cfg)))
+        elif lab.upper() in EXPERIMENTS:
+            folder, changes = EXPERIMENTS[lab.upper()]
+            plan.append((lab.upper(), folder, dict(cfg, **changes)))
+        else:
+            sys.exit(f"Unknown run '{lab}'. Use any of {', '.join(EXPERIMENTS)} or custom.")
+    if not plan:
+        sys.exit("No runs selected (--runs).")
+    return plan
+
+
+# =============================================================================
+# Main
+# =============================================================================
+def main():
+    cfg = parse_args()
+    paths = get_paths(cfg)
+    out_root = paths["out_root"]
+    log = setup_logging(out_root / "experiments_log.txt")
+    plan = plan_runs(cfg)
+    log.info("Runs: " + ", ".join(f"{lab} -> {out_root / folder}" for lab, folder, _ in plan))
+
+    summary = []
+    for lab, folder, run_cfg in plan:
+        out_dir = out_root / folder
+        log = setup_logging(out_dir / "run_log.txt")
+        log.info(f"===== START run {lab}: patch_size={run_cfg['patch_size']}, "
+                 f"sampling={run_cfg['sampling']}"
+                 + (f" ({run_cfg['clhs_strata']})" if run_cfg["sampling"] == "clhs" else "")
+                 + f" -> {out_dir}")
+        t0 = time.time()
+        row = dict(run=lab, folder=str(out_dir), patch_size=run_cfg["patch_size"],
+                   sampling=run_cfg["sampling"],
+                   clhs_strata=run_cfg["clhs_strata"] if run_cfg["sampling"] == "clhs" else "")
+        try:
+            sel = run_one(run_cfg, paths, out_dir, log)
+            row.update(status="ok", k_kmeans=sel["kmeans"]["k_selected"],
+                       eligible_kmeans=str(sel["kmeans"]["eligible_k"]),
+                       k_gmm=sel["gmm"]["k_selected"] if run_cfg["run_gmm"] else "")
+        except Exception as e:                       # keep going with the next run
+            log.exception(f"Run {lab} FAILED: {e}")
+            row.update(status="FAILED (see run_log.txt)")
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        row["minutes"] = round((time.time() - t0) / 60, 1)
+        summary.append(row)
+        log.info(f"===== END run {lab}: {row['status']} ({row['minutes']} min)")
+
+    log = setup_logging(out_root / "experiments_log.txt")
+    df = pd.DataFrame(summary)
+    df.to_csv(out_root / "experiments_summary.csv", index=False)
+    log.info("SUMMARY\n" + df.to_string(index=False))
 
 
 if __name__ == "__main__":

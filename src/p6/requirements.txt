@@ -1,0 +1,14 @@
+# Python packages for 04_autoencoder_v2.py
+# Install (inside a virtual environment or conda env):
+#   pip install -r requirements.txt
+# Python 3.9 or newer.
+
+torch>=2.0          # autoencoder; the default Linux wheel includes GPU (CUDA) support
+numpy>=1.23
+pandas>=1.5
+matplotlib>=3.6
+scikit-learn>=1.2   # k-means, Gaussian mixture, PCA, ARI, silhouette
+rasterio>=1.3       # reading the stack, writing GeoTIFFs
+affine>=2.3         # raster transforms (installed with rasterio; listed for clarity)
+geopandas>=0.14     # writing patch_centers_clusters.gpkg
+pyogrio>=0.7        # GeoPackage driver used by geopandas
