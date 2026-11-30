@@ -3,6 +3,7 @@ Raw/
 aoi/
 out/
 outputs/
+pylibs/
 *.tif
 *.tiff
 *.vrt

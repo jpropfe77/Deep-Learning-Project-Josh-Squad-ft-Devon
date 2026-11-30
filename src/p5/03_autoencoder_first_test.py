@@ -59,9 +59,6 @@ from pathlib import Path
 # Package installer (runs before numpy/pandas/torch are imported)
 # =============================================================================
 # ---- Project folder: data in, results out, packages installed here ----
-BASE_DIR = Path("/home/gojironobackup/jpropfe/ae42b")
-
-
 def _argv_value(flag):
     if flag in sys.argv:
         i = sys.argv.index(flag)
@@ -70,6 +67,8 @@ def _argv_value(flag):
     return None
 
 
+BASE_DIR = Path(_argv_value("--base_dir") or os.environ.get("AE42B_DIR")
+                or "/home/gojironobackup/jpropfe/ae42b")
 LIB_DIR = Path(_argv_value("--lib_dir") or (BASE_DIR / "pylibs"))
 DEVICE_CHOICE = (_argv_value("--device") or "cuda").lower()
 REQUIRED = {  # import name -> pip name
@@ -186,6 +185,7 @@ SETTINGS = dict(
     cpu_threads=0,          # 0 = use all CPU cores
     install_only=False,
     lib_dir="",               # package install folder (see installer)
+    base_dir="",
     n_example_patches=4,
     example_channels=["sl_32", "caco3_30", "prism_ppt", "NDVI_90_IQR"],  # substrings
 )
