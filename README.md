@@ -188,11 +188,16 @@ and Source it.
 - Every run saves its settings (`run_config.json`) and log.
 - The code contains no personal file paths: Python paths come from `--base_dir`, R paths from `project_dir`.
 
-## Smoke Test/Quicktest Commands
-NOTE: these tests are standalone and give the user an idea of what an expected output might be plus an assurence their code is working, the commands must be run from root directory
-- python -m pip install -r requirements.txt 
-- python src/smoke_test.py
+## Quick test/smoke test (no data needed)
 
+Checks that the whole pipeline runs, using a small synthetic dataset. Takes about 1-2 minutes on a laptop CPU.
+
+    python -m pip install -r requirements.txt
+    python src/smoke_test.py
+
+It builds fake data in out/smoke_test/, runs src/p6/04_autoencoder_v2_abcde.py on it,
+and prints PASS/FAIL for each output check. The synthetic results are meaningless
+(they only prove the code runs); real results need the full covariate stack.
 
 ## Data sources
 
