@@ -188,6 +188,12 @@ and Source it.
 - Every run saves its settings (`run_config.json`) and log.
 - The code contains no personal file paths: Python paths come from `--base_dir`, R paths from `project_dir`.
 
+## Smoke Test/Quicktest Commands
+NOTE: these tests are standalone and give the user an idea of what an expected output might be plus an assurence their code is working, the commands must be run from root directory
+- python -m pip install -r requirements.txt 
+- python src/smoke_test.py
+
+
 ## Data sources
 
 | Data | Source |
